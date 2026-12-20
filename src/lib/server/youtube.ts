@@ -1,4 +1,4 @@
-// The channel's latest videos for server-rendered pages. Pages using this are cached by
+// The channel's latest videos for /content. Pages using this are cached by
 // Vercel and refreshed every 10 minutes (see `youtubeIsr`), so new uploads appear without a deploy.
 import { env } from '$env/dynamic/private';
 import { fetchFeed, type Feed } from './youtube-feed';

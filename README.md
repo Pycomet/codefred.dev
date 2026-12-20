@@ -20,9 +20,9 @@ Every routine update is a text edit and a push. No code changes.
 | CV | replace `static/cv/codefred-cv.pdf` |
 | Colours and fonts | `src/lib/styles/tokens.css` |
 
-New YouTube videos and Shorts appear on their own: Vercel refreshes Home and `/content` in the
-background once they are 10 minutes old, reading the channel with `YOUTUBE_API_KEY` (set in Vercel).
-If YouTube is down, they show the videos from the last deploy.
+New YouTube videos and Shorts appear on their own: Vercel refreshes `/content` in the
+background once it is 10 minutes old, reading the channel with `YOUTUBE_API_KEY` (set in Vercel).
+If YouTube is down, it shows the videos from the last deploy.
 
 ## Development
 

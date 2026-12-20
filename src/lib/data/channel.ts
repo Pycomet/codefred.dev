@@ -1,4 +1,4 @@
-// YouTube settings. Home and /content re-read the channel's latest uploads every 10 minutes via the
+// YouTube settings. /content re-reads the channel's latest uploads every 10 minutes via the
 // YouTube Data API (YOUTUBE_API_KEY), with RSS as a fallback, so new uploads appear on their own.
 
 export const channel = {
