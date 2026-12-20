@@ -20,8 +20,9 @@ Every routine update is a text edit and a push. No code changes.
 | CV | replace `static/cv/codefred-cv.pdf` |
 | Colours and fonts | `src/lib/styles/tokens.css` |
 
-New YouTube videos and Shorts appear on their own: the site reads the channel's public RSS
-feed at build time, and a daily GitHub Action triggers a rebuild.
+New YouTube videos and Shorts appear on their own: Vercel refreshes Home and `/content` in the
+background once they are 10 minutes old, reading the channel with `YOUTUBE_API_KEY` (set in Vercel).
+If YouTube is down, they show the videos from the last deploy.
 
 ## Development
 
@@ -39,6 +40,4 @@ npm run check:site   # checks a running preview (or BASE_URL=https://codefred.de
 
 - `.github/workflows/ci.yml`: type check, build, site checks, external link check and
   Lighthouse (mobile, 95+) on every PR
-- `.github/workflows/daily-rebuild.yml`: calls the Vercel deploy hook daily
-  (needs the `VERCEL_DEPLOY_HOOK` repository secret)
 - `.github/workflows/post-deploy.yml`: checks the live site after each production deploy

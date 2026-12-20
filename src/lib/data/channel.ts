@@ -1,6 +1,5 @@
-// YouTube settings. The site reads the channel's latest uploads at build time (on every
-// deploy and the daily rebuild) via the YouTube Data API (YOUTUBE_API_KEY), with RSS as a
-// fallback, so new uploads appear on their own.
+// YouTube settings. Home and /content re-read the channel's latest uploads every 10 minutes via the
+// YouTube Data API (YOUTUBE_API_KEY), with RSS as a fallback, so new uploads appear on their own.
 
 export const channel = {
 	handle: '@CodefredHQ',
