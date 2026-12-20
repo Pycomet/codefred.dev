@@ -1,6 +1,7 @@
 <script lang="ts">
 	import SEO from '$components/SEO.svelte';
 	import Result from '$components/work/Result.svelte';
+	import HeroOrbit from '$components/home/HeroOrbit.svelte';
 	import BookCall from '$components/BookCall.svelte';
 	import { site } from '$lib/config/site';
 	import type { Area } from '$lib/content/case-studies';
@@ -39,9 +40,11 @@
 </svelte:head>
 
 <!-- 1. Hero -->
-<section class="wrap pt-12 sm:pt-20">
-	<div class="grid items-start gap-10 md:grid-cols-[1fr_auto] md:gap-16">
-		<div class="max-w-2xl">
+<!-- overflow-x-clip: the 3D scene extends past the page gutter on desktop -->
+<section class="overflow-x-clip">
+	<div class="wrap grid items-start gap-10 pt-12 sm:pt-20 md:grid-cols-[1fr_auto] md:gap-16">
+		<!-- Above the 3D scene, which can reach under the end of the headline -->
+		<div class="relative z-10 max-w-2xl">
 			<h1 class="text-4xl font-semibold leading-[1.05] tracking-tight sm:text-5xl">
 				I turn expensive AI problems into efficient systems.
 			</h1>
@@ -53,16 +56,19 @@
 				<a href="/work" class="btn-quiet" data-track="work" data-track-from="hero">See case studies</a>
 			</div>
 		</div>
-		<img
-			src={portrait.src}
-			srcset={portrait.srcset}
-			sizes="(min-width: 768px) 16rem, 8rem"
-			width={portrait.width}
-			height={portrait.height}
-			alt={portrait.alt}
-			fetchpriority="high"
-			class="order-first aspect-square w-28 rounded object-cover sm:w-36 md:order-none md:w-64"
-		/>
+		<div class="relative isolate order-first md:order-none">
+			<HeroOrbit />
+			<img
+				src={portrait.src}
+				srcset={portrait.srcset}
+				sizes="(min-width: 768px) 16rem, 8rem"
+				width={portrait.width}
+				height={portrait.height}
+				alt={portrait.alt}
+				fetchpriority="high"
+				class="relative aspect-square w-28 rounded object-cover sm:w-36 md:w-64"
+			/>
+		</div>
 	</div>
 </section>
 

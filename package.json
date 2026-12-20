@@ -19,6 +19,7 @@
     "@sveltejs/kit": "^2.49.0",
     "@sveltejs/vite-plugin-svelte": "^6.2.1",
     "@tailwindcss/typography": "^0.5.19",
+    "@types/three": "^0.187.0",
     "autoprefixer": "^10.4.22",
     "mdsvex": "^0.12.6",
     "postcss": "^8.5.6",
@@ -32,6 +33,7 @@
     "@fontsource/jetbrains-mono": "^5.2.8",
     "axios": "^1.13.2",
     "posthog-js": "^1.364.2",
-    "resend": "^6.10.0"
+    "resend": "^6.10.0",
+    "three": "^0.187.0"
   }
 }
