@@ -1,8 +1,8 @@
 <script lang="ts">
-	// Hero 3D scene: a loose cloud of points (the expensive AI problem) settles into three
-	// tidy orbits (the efficient system), and only about a third stay lit, as in the lead case
-	// study. Decorative only: desktop-only, loaded after the page is idle, paused offscreen.
-	// Without JS or WebGL the portrait stands alone; with reduced motion it draws one still frame.
+	// Full-width 3D band under the hero: LLM spend as a field of columns that an optimisation
+	// pass flattens (scene in cost-field.ts). Decorative only: desktop-only, loaded after the
+	// page is idle, paused offscreen. Without JS or WebGL the band is empty space; with reduced
+	// motion it draws one still frame of the settled field.
 	import { onMount } from 'svelte';
 
 	let host: HTMLDivElement;
@@ -18,9 +18,9 @@
 			'requestIdleCallback' in window ? requestIdleCallback(cb, { timeout: 2500 }) : setTimeout(cb, 1200);
 		idle(async () => {
 			if (disposed) return;
-			const { startOrbit } = await import('./orbit-scene');
+			const { startCostField } = await import('./cost-field');
 			if (disposed) return;
-			cleanup = startOrbit(host, () => (ready = true));
+			cleanup = startCostField(host, () => (ready = true));
 		});
 		return () => {
 			disposed = true;
@@ -30,27 +30,22 @@
 
 </script>
 
-<div bind:this={host} class="orbit" class:ready aria-hidden="true"></div>
+<div bind:this={host} class="field" class:ready aria-hidden="true"></div>
 
 <style>
-	.orbit {
+	.field {
 		position: absolute;
-		inset: -6rem;
+		inset: 0;
 		pointer-events: none;
 		opacity: 0;
-		transition: opacity 0.8s ease;
+		transition: opacity 1s ease;
 	}
-	.orbit.ready {
+	.field.ready {
 		opacity: 1;
 	}
-	.orbit :global(canvas) {
+	.field :global(canvas) {
 		width: 100%;
 		height: 100%;
 		display: block;
-	}
-	@media (max-width: 767px) {
-		.orbit {
-			display: none;
-		}
 	}
 </style>

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import SEO from '$components/SEO.svelte';
 	import Result from '$components/work/Result.svelte';
-	import HeroOrbit from '$components/home/HeroOrbit.svelte';
+	import CostField from '$components/home/CostField.svelte';
 	import BookCall from '$components/BookCall.svelte';
 	import { site } from '$lib/config/site';
 	import type { Area } from '$lib/content/case-studies';
@@ -40,11 +40,9 @@
 </svelte:head>
 
 <!-- 1. Hero -->
-<!-- overflow-x-clip: the 3D scene extends past the page gutter on desktop -->
-<section class="overflow-x-clip">
+<section>
 	<div class="wrap grid items-start gap-10 pt-12 sm:pt-20 md:grid-cols-[1fr_auto] md:gap-16">
-		<!-- Above the 3D scene, which can reach under the end of the headline -->
-		<div class="relative z-10 max-w-2xl">
+		<div class="max-w-2xl">
 			<h1 class="text-4xl font-semibold leading-[1.05] tracking-tight sm:text-5xl">
 				I turn expensive AI problems into efficient systems.
 			</h1>
@@ -56,8 +54,7 @@
 				<a href="/work" class="btn-quiet" data-track="work" data-track-from="hero">See case studies</a>
 			</div>
 		</div>
-		<div class="relative isolate order-first md:order-none">
-			<HeroOrbit />
+		<div class="order-first md:order-none">
 			<img
 				src={portrait.src}
 				srcset={portrait.srcset}
@@ -66,14 +63,19 @@
 				height={portrait.height}
 				alt={portrait.alt}
 				fetchpriority="high"
-				class="relative aspect-square w-28 rounded object-cover sm:w-36 md:w-64"
+				class="aspect-square w-28 rounded object-cover sm:w-36 md:w-64"
 			/>
 		</div>
 	</div>
 </section>
 
+<!-- 3D band: spend before and after, flattened by an optimisation pass (desktop only) -->
+<div class="relative -mt-2 hidden h-60 md:block lg:h-72">
+	<CostField />
+</div>
+
 <!-- 2. Proof strip -->
-<section class="wrap mt-12 sm:mt-16" aria-labelledby="proof">
+<section class="wrap mt-12 sm:mt-16 md:mt-0" aria-labelledby="proof">
 	<h2 id="proof" class="sr-only">Results</h2>
 	<ul class="grid gap-px overflow-hidden rounded border border-line bg-line md:grid-cols-[1.4fr_1fr] md:grid-rows-2">
 		{#each data.proof as study, i}
