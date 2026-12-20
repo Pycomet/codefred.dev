@@ -1,8 +1,6 @@
 <script lang="ts">
 	import SEO from '$components/SEO.svelte';
 	import Result from '$components/work/Result.svelte';
-	import LiteYouTube from '$components/content/LiteYouTube.svelte';
-	import PostStrip from '$components/content/PostStrip.svelte';
 	import BookCall from '$components/BookCall.svelte';
 	import { site } from '$lib/config/site';
 	import type { Area } from '$lib/content/case-studies';
@@ -52,12 +50,7 @@
 			</p>
 			<div class="mt-8 flex flex-wrap gap-3">
 				<a href="/book" class="btn-primary" data-track="book" data-track-from="hero">Book a call</a>
-				<a
-					href={data.latest ? '#latest' : site.social.youtube.url}
-					class="btn-quiet"
-					data-track="youtube"
-					data-track-from="hero">Watch my latest video</a
-				>
+				<a href="/work" class="btn-quiet" data-track="work" data-track-from="hero">See case studies</a>
 			</div>
 		</div>
 		<img
@@ -97,39 +90,7 @@
 	<p class="mt-4 text-sm"><a href="/work" class="link">All case studies</a></p>
 </section>
 
-<!-- 3. Latest content -->
-<section id="latest" class="wrap mt-24 scroll-mt-24 sm:mt-32" aria-labelledby="latest-h">
-	<div class="flex flex-wrap items-baseline justify-between gap-4">
-		<h2 id="latest-h" class="h-section">Latest from the channel</h2>
-		<a
-			href="{site.social.youtube.url}?sub_confirmation=1"
-			class="link text-sm"
-			target="_blank"
-			rel="me noopener"
-			data-track="youtube"
-			data-track-from="home-subscribe">Subscribe on YouTube</a
-		>
-	</div>
-	{#if data.latest}
-		<div class="mt-6 grid gap-6 lg:grid-cols-[1fr_20rem] lg:gap-8">
-			<div>
-				<LiteYouTube video={data.latest} from="home-latest" />
-				<p class="mt-3 font-medium">{data.latest.title}</p>
-			</div>
-			{#if data.posts.length}
-				<PostStrip posts={data.posts} from="home-posts" />
-			{/if}
-		</div>
-	{:else}
-		<p class="mt-4 max-w-prose text-ink-muted">
-			Build logs, AI engineering explainers and remote-work episodes, on
-			<a href={site.social.youtube.url} class="link" data-track="youtube" data-track-from="home-empty">YouTube</a>
-			and <a href={site.social.instagram.url} class="link" data-track="instagram" data-track-from="home-empty">Instagram</a>.
-		</p>
-	{/if}
-</section>
-
-<!-- 4. What I do -->
+<!-- 3. What I do -->
 <section class="wrap mt-24 sm:mt-32" aria-labelledby="services">
 	<h2 id="services" class="h-section">What I do</h2>
 	<ul class="mt-8 divide-y divide-line border-y border-line">
@@ -148,7 +109,7 @@
 	</ul>
 </section>
 
-<!-- 5. About teaser -->
+<!-- 4. About teaser -->
 <section class="wrap mt-28 sm:mt-40" aria-labelledby="about-h">
 	<div class="grid items-center gap-8 sm:grid-cols-[14rem_1fr] sm:gap-12">
 		{#if road}
@@ -178,7 +139,7 @@
 	</div>
 </section>
 
-<!-- 6. Testimonials -->
+<!-- 5. Testimonials -->
 <section class="wrap mt-24 sm:mt-32" aria-labelledby="quotes">
 	<h2 id="quotes" class="sr-only">What people say</h2>
 	<div class="max-w-3xl space-y-12">
@@ -194,7 +155,7 @@
 	</div>
 </section>
 
-<!-- 7. Closing call to action -->
+<!-- 6. Closing call to action -->
 <div class="wrap mt-28 sm:mt-40">
 	<BookCall
 		variant="panel"
