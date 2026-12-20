@@ -1,6 +1,10 @@
-import { getFeed } from '$lib/server/youtube';
+import { getFeed, youtubeIsr } from '$lib/server/youtube';
 import { shortsAsPosts, instagramAsPosts } from '$lib/server/posts';
 import { featuredCaseStudies, caseStudies } from '$lib/content/case-studies';
+
+// Not prerendered: refreshed every 10 minutes so new uploads appear on their own
+export const prerender = false;
+export const config = youtubeIsr;
 
 export const load = async () => {
 	const feed = await getFeed();

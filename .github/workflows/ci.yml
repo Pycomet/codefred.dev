@@ -47,6 +47,7 @@ jobs:
             --exclude linkedin.com --exclude instagram.com --exclude twitter.com --exclude x.com
             --exclude cal.com --exclude upwork.com
             '.svelte-kit/output/prerendered/pages/**/*.html'
+            http://localhost:4173/ http://localhost:4173/content
 
       - name: Lighthouse (mobile)
         uses: treosh/lighthouse-ci-action@v12
