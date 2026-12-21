@@ -4,7 +4,7 @@
 	import Result from '$components/work/Result.svelte';
 	import BookCall from '$components/BookCall.svelte';
 	import { site } from '$lib/config/site';
-	import type { Area } from '$lib/content/case-studies';
+	import { services } from '$lib/data/services';
 	import { portrait } from '$lib/data/photos';
 	import { testimonials } from '$lib/data/testimonials';
 	import { audit, auditPriceInline } from '$lib/data/offer';
@@ -13,12 +13,6 @@
 	let { data } = $props();
 	const story = $derived(data.story);
 
-	const services: { area: Area; title: string; line: string }[] = [
-		{ area: 'ai-cost', title: 'AI cost optimisation', line: 'Caching, model routing and leaner prompts for LLM bills that grow faster than users.' },
-		{ area: 'agents', title: 'Agents and LLM pipelines', line: 'Evaluation harnesses first, then faster, cheaper, multilingual agents and RAG.' },
-		{ area: 'computer-vision', title: 'Computer vision', line: 'Real-time detection on edge devices that keeps working when the network does not.' },
-		{ area: 'full-stack', title: 'Full-stack product builds', line: 'Python and TypeScript products from first commit to production.' }
-	];
 
 	// The fix, beat by beat, from the cost-reduction case study
 	const fixes = [
