@@ -3,6 +3,7 @@
 	import SEO from '$components/SEO.svelte';
 	import EmailLink from '$components/ui/EmailLink.svelte';
 	import { site } from '$lib/config/site';
+	import { audit } from '$lib/data/offer';
 	import { track } from '$lib/analytics';
 
 	// Cal.com's inline embed, loaded only on this page and only once the page is idle.
@@ -99,7 +100,12 @@
 				<li>You leave with my honest read, and a proposal if it's a fit.</li>
 			</ol>
 
-			<p class="mt-10 text-sm text-ink-muted">
+			<p class="mt-10 rounded border border-line p-4 text-sm text-ink-muted">
+				Worried about LLM costs? Most teams start with the
+				<a href={audit.href} class="link">{audit.name}</a>: {audit.duration}, fixed fee.
+			</p>
+
+			<p class="mt-6 text-sm text-ink-muted">
 				Prefer email? <EmailLink class="link" />
 			</p>
 		</div>

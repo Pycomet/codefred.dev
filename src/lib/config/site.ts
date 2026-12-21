@@ -33,6 +33,7 @@ export const site = {
 } as const;
 
 export const nav = [
+	{ label: 'Cost audit', href: '/audit' },
 	{ label: 'Work', href: '/work' },
 	{ label: 'Content', href: '/content' },
 	{ label: 'About', href: '/about' }

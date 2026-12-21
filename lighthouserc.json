@@ -3,6 +3,7 @@
 		"collect": {
 			"url": [
 				"http://localhost:4173/",
+				"http://localhost:4173/audit",
 				"http://localhost:4173/work",
 				"http://localhost:4173/work/cost-reduction",
 				"http://localhost:4173/content",
