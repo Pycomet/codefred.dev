@@ -21,7 +21,7 @@ jobs:
       - run: npm ci
 
       - name: Type check
-        run: npx svelte-kit sync && npx --yes svelte-check@4 --tsconfig ./tsconfig.json --threshold error
+        run: npx svelte-kit sync && npx svelte-check --tsconfig ./tsconfig.json --threshold error
 
       # Prerendering crawls every page and fails on any broken internal link
       - name: Build
