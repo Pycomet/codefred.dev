@@ -242,14 +242,15 @@
 	.stage {
 		position: relative;
 		display: flex;
-		height: 13rem;
+		/* Shrinks on short screens so the Book a call button always fits */
+		height: clamp(7rem, 26svh, 13rem);
 		flex: none;
 		align-items: center;
 		justify-content: center;
 		background: rgb(var(--surface));
 	}
 	.log {
-		min-height: 5rem;
+		min-height: 3rem;
 		flex: 1;
 		overflow-y: auto;
 		padding: 0.75rem 1rem;

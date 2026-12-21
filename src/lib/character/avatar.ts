@@ -41,8 +41,9 @@ export async function loadAvatar(canvas: HTMLCanvasElement, url: string, opts: {
 		const head = new Vector3();
 		bone('head')?.getWorldPosition(head);
 		const camera = new PerspectiveCamera(22, 1, 0.1, 20);
-		camera.position.set(0, head.y - 0.02, 1.25);
-		camera.lookAt(0, head.y - 0.1, 0);
+		// Centred just below the eyes: from the top of the hair to the shoulders
+		camera.position.set(0, head.y + 0.02, 1.35);
+		camera.lookAt(0, head.y - 0.04, 0);
 
 		const resize = () => {
 			const { clientWidth: w, clientHeight: h } = canvas;
