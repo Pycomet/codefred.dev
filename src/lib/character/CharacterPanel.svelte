@@ -3,13 +3,12 @@
 	// starters, the text box and Book a call. Loaded only when the launcher is clicked.
 	import { onDestroy, onMount, tick } from 'svelte';
 	import { site } from '$lib/config/site';
-	import { portrait } from '$lib/data/photos';
+	import CharacterStage from './CharacterStage.svelte';
 	import { track } from '$lib/analytics';
 	import { fetchSpeech, sendTurn } from './chat-client';
 	import { createSpeechQueue } from './speech-queue';
 	import { MAX_MESSAGE_CHARS, type Turn } from './types';
-
-	type Mood = 'idle' | 'listening' | 'thinking' | 'talking';
+	import type { Mood } from './avatar';
 
 	let { audio, onclose }: { audio: AudioContext | null; onclose: () => void } = $props();
 
@@ -148,8 +147,7 @@
 	</div>
 
 	<div class="stage" data-mood={mood}>
-		<!-- The 3D character goes here (CharacterStage); the portrait is its fallback -->
-		<img src={portrait.src} alt="Codefred" width="160" height="160" class="h-40 w-40 rounded object-cover" />
+		<CharacterStage {mood} {analyser} />
 	</div>
 	<p class="px-4 pt-2 text-xs text-ink-subtle">AI voice of Codefred</p>
 
