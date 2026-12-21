@@ -41,3 +41,21 @@ npm run check:site   # checks a running preview (or BASE_URL=https://codefred.de
 - `.github/workflows/ci.yml`: type check, build, site checks, external link check and
   Lighthouse (mobile, 95+) on every PR
 - `.github/workflows/post-deploy.yml`: checks the live site after each production deploy
+
+## Talking character (issue #2)
+
+"Talk to Codefred" opens a 3D character that answers questions about Codefred's work out loud,
+from the site's own content, and ends every conversation with Book a call.
+
+- **Flags:** `PUBLIC_CHARACTER_ENABLED=true` shows the launcher (read at build time);
+  `CHARACTER_ENABLED=true` turns the endpoints on (otherwise they return 404). Both stay off in
+  Production until phase 2 (guardrail tests and a spend cap).
+- **Keys:** `ANTHROPIC_API_KEY` (Claude Opus 5.5 answers) and `DEEPINFRA_API_KEY` (set by the
+  Deep Infra Vercel Marketplace integration, for the voice).
+- **Voice:** `CHARACTER_VOICE` as `model:voice`, default `hexgrad/Kokoro-82M:am_michael`.
+- **Character:** `static/character/codefred.vrm`, exported from VRoid Studio (see the README there).
+  Without it, the panel shows the portrait.
+- **What it knows:** `src/lib/server/character/knowledge.ts`, built from the case studies, the audit
+  offer, services, the timeline and testimonials. **Rules:** `prompt.ts` and `conversation.ts`.
+- **Tests:** `npm test` (Vitest); `EXPECT_CHARACTER=1 node scripts/check-site.mjs` checks the launcher
+  against a flag-on build.
