@@ -7,7 +7,7 @@
 	import type { Area } from '$lib/content/case-studies';
 	import { portrait } from '$lib/data/photos';
 	import { testimonials } from '$lib/data/testimonials';
-	import { audit, auditPrice } from '$lib/data/offer';
+	import { audit, auditPriceInline } from '$lib/data/offer';
 	import { generatePersonSchema } from '$lib/utils/structured-data';
 
 	let { data } = $props();
@@ -263,7 +263,7 @@
 				{/each}
 			</ul>
 			<p data-reveal class="mt-6 text-sm text-ink-muted">
-				{audit.duration}, {auditPrice().charAt(0).toLowerCase() + auditPrice().slice(1)}.
+				{audit.duration}, {auditPriceInline()}.
 				<a href={audit.href} class="link ml-1" data-track="audit" data-track-from="home-closing">What the audit includes</a>
 			</p>
 		</div>

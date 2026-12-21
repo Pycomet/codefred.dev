@@ -35,6 +35,9 @@
 			<dd class="mt-1 font-medium">Read-only</dd>
 		</div>
 	</dl>
+	{#if audit.price}
+		<p class="mt-3 text-sm text-ink-muted">{audit.priceNote}</p>
+	{/if}
 	<div class="mt-8 flex flex-wrap gap-3">
 		<a href="/book" class="btn-primary" data-track="book" data-track-from="audit-hero">Book a call</a>
 		<a href="/work/{proof.slug}" class="btn-quiet">Read the case study</a>
