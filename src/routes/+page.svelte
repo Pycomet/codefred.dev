@@ -2,6 +2,7 @@
 	import SEO from '$components/SEO.svelte';
 	import Result from '$components/work/Result.svelte';
 	import CostField from '$components/home/CostField.svelte';
+	import { rise, tilt } from '$lib/actions/depth';
 	import BookCall from '$components/BookCall.svelte';
 	import { site } from '$lib/config/site';
 	import type { Area } from '$lib/content/case-studies';
@@ -10,6 +11,10 @@
 	import { generatePersonSchema } from '$lib/utils/structured-data';
 
 	let { data } = $props();
+
+	// The closing panel's field raises "your project" while Book a call is hovered or focused
+	let beacon = $state(false);
+	const onBook = (e: Event) => (beacon = !!(e.target as Element | null)?.closest?.('[data-track="book"]'));
 
 	const services: { area: Area; title: string; line: string }[] = [
 		{ area: 'ai-cost', title: 'AI cost optimisation', line: 'Caching, model routing and leaner prompts for LLM bills that grow faster than users.' },
@@ -54,7 +59,7 @@
 				<a href="/work" class="btn-quiet" data-track="work" data-track-from="hero">See case studies</a>
 			</div>
 		</div>
-		<div class="order-first md:order-none">
+		<div class="order-first md:order-none" use:tilt={{ max: 10 }}>
 			<img
 				src={portrait.src}
 				srcset={portrait.srcset}
@@ -71,30 +76,32 @@
 
 <!-- 3D band: spend before and after, flattened by an optimisation pass (desktop only) -->
 <div class="relative -mt-2 hidden h-60 md:block lg:h-72">
-	<CostField />
+	<CostField dolly />
 </div>
 
 <!-- 2. Proof strip -->
 <section class="wrap mt-12 sm:mt-16 md:mt-0" aria-labelledby="proof">
 	<h2 id="proof" class="sr-only">Results</h2>
-	<ul class="grid gap-px overflow-hidden rounded border border-line bg-line md:grid-cols-[1.4fr_1fr] md:grid-rows-2">
-		{#each data.proof as study, i}
-			<li class="bg-canvas {i === 0 ? 'md:row-span-2' : ''}">
-				<a
-					href="/work/{study.slug}"
-					class="group flex h-full flex-col justify-between gap-6 {i === 0 ? 'p-6 md:p-10' : 'p-6'}"
-				>
-					<Result result={study.result} size={i === 0 ? 'xl' : 'md'} stacked accent />
-					<p class="flex flex-wrap items-baseline justify-between gap-2 text-sm">
-						<span class="text-ink-muted">{study.client}</span>
-						<span class="text-ink-subtle transition-colors group-hover:text-accent group-focus-visible:text-accent"
-							>Read case study <span aria-hidden="true">→</span></span
-						>
-					</p>
-				</a>
-			</li>
-		{/each}
-	</ul>
+	<div use:rise>
+		<ul use:tilt={{ max: 3 }} class="grid gap-px overflow-hidden rounded border border-line bg-line md:grid-cols-[1.4fr_1fr] md:grid-rows-2">
+			{#each data.proof as study, i}
+				<li class="bg-canvas {i === 0 ? 'md:row-span-2' : ''}">
+					<a
+						href="/work/{study.slug}"
+						class="group flex h-full flex-col justify-between gap-6 {i === 0 ? 'p-6 md:p-10' : 'p-6'}"
+					>
+						<Result result={study.result} size={i === 0 ? 'xl' : 'md'} stacked accent />
+						<p class="flex flex-wrap items-baseline justify-between gap-2 text-sm">
+							<span class="text-ink-muted">{study.client}</span>
+							<span class="text-ink-subtle transition-colors group-hover:text-accent group-focus-visible:text-accent"
+								>Read case study <span aria-hidden="true">→</span></span
+							>
+						</p>
+					</a>
+				</li>
+			{/each}
+		</ul>
+	</div>
 	<p class="mt-4 text-sm"><a href="/work" class="link">All case studies</a></p>
 </section>
 
@@ -102,8 +109,8 @@
 <section class="wrap mt-24 sm:mt-32" aria-labelledby="services">
 	<h2 id="services" class="h-section">What I do</h2>
 	<ul class="mt-8 divide-y divide-line border-y border-line">
-		{#each services as s}
-			<li>
+		{#each services as s, i}
+			<li use:rise={{ delay: i * 90 }}>
 				<a
 					href={data.usedAreas.includes(s.area) ? `/work?area=${s.area}` : '/work#builds'}
 					class="group grid gap-1 py-5 sm:grid-cols-[16rem_1fr_auto] sm:items-baseline sm:gap-8"
@@ -119,19 +126,21 @@
 
 <!-- 4. About teaser -->
 <section class="wrap mt-28 sm:mt-40" aria-labelledby="about-h">
-	<div class="grid items-center gap-8 sm:grid-cols-[14rem_1fr] sm:gap-12">
+	<div use:rise class="grid items-center gap-8 sm:grid-cols-[14rem_1fr] sm:gap-12">
 		{#if road}
-			<img
-				src={road.src}
-				srcset={road.srcset}
-				sizes="(min-width: 640px) 14rem, 70vw"
-				width={road.width}
-				height={road.height}
-				alt={road.alt}
-				loading="lazy"
-				decoding="async"
-				class="aspect-[4/5] w-56 rounded object-cover sm:w-full"
-			/>
+			<div use:tilt={{ max: 10 }}>
+				<img
+					src={road.src}
+					srcset={road.srcset}
+					sizes="(min-width: 640px) 14rem, 70vw"
+					width={road.width}
+					height={road.height}
+					alt={road.alt}
+					loading="lazy"
+					decoding="async"
+					class="aspect-[4/5] w-56 rounded object-cover sm:w-full"
+				/>
+			</div>
 		{/if}
 		<div class="max-w-prose">
 			<h2 id="about-h" class="h-section">Mechanical engineer turned AI engineer</h2>
@@ -152,7 +161,7 @@
 	<h2 id="quotes" class="sr-only">What people say</h2>
 	<div class="max-w-3xl space-y-12">
 		{#each testimonials as t, i}
-			<figure>
+			<figure use:rise={{ delay: i * 120 }}>
 				<blockquote class="{i === 0 ? 'text-xl md:text-2xl' : 'text-lg'} leading-relaxed text-ink">“{t.quote}”</blockquote>
 				<figcaption class="mt-4 text-sm">
 					<span class="font-medium">{t.name}</span><span class="text-ink-muted">, {t.role}</span>
@@ -164,11 +173,24 @@
 </section>
 
 <!-- 6. Closing call to action -->
-<div class="wrap mt-28 sm:mt-40">
+<!-- Bookend: the settled field beside the panel; Book a call raises "your project" -->
+<div
+	use:rise
+	class="wrap relative mt-28 sm:mt-40"
+	onpointerover={onBook}
+	onpointerout={() => (beacon = false)}
+	onfocusin={onBook}
+	onfocusout={() => (beacon = false)}
+	role="presentation"
+>
 	<BookCall
 		variant="panel"
+		narrow
 		from="home-closing"
 		heading="Is an AI system costing you too much?"
 		body="Tell me what you're building. In {site.booking.minutes} minutes you'll know whether I can help and roughly what it would take."
 	/>
+	<div class="pointer-events-none absolute inset-y-0 right-4 hidden w-[40%] sm:right-6 md:block lg:right-8">
+		<CostField calm bg="--surface" {beacon} />
+	</div>
 </div>

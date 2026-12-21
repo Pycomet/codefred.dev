@@ -5,6 +5,10 @@
 // bill); an optimisation pass sweeps left to right and settles them low, with a few lit in
 // the accent colour. Settled spend is about 8% of the starting spend, as in the lead case
 // study ($60k -> $4.8k a month). The pointer raises a ripple under the cursor.
+//
+// Options: `dolly` swings the camera as the field scrolls past; `calm` starts settled (the
+// closing bookend); `bg` names the colour token the field sits on; setBeacon() raises one
+// bright column in the middle ("your project").
 import {
 	BoxGeometry,
 	Color,
@@ -34,6 +38,7 @@ const VERT = /* glsl */ `
 	uniform float uProgress;
 	uniform vec2 uPointer;
 	uniform float uPointerAmt;
+	uniform float uBeacon;
 	varying float vShade;
 	varying float vLit;
 	varying float vFade;
@@ -55,6 +60,8 @@ const VERT = /* glsl */ `
 		float d = distance(aCell.xy, uPointer);
 		float bump = uPointerAmt * exp(-d * d * 0.06);
 		h += bump * 1.6;
+		float beacon = uBeacon * exp(-dot(aCell.xy - vec2(0.5, 1.5), aCell.xy - vec2(0.5, 1.5)) * 1.2);
+		h += beacon * 3.4;
 
 		vec3 pos = position;
 		pos.y *= h;
@@ -62,7 +69,7 @@ const VERT = /* glsl */ `
 
 		// Flat shading from the box face: tops lit, sides darker, so depth reads without lights
 		vShade = normal.y > 0.5 ? 1. : (abs(normal.x) > 0.5 ? 0.62 : 0.8);
-		vLit = clamp(aLit * p + bump * 0.6, 0., 1.);
+		vLit = clamp(aLit * p + bump * 0.6 + beacon * 1.5, 0., 1.);
 		vSettled = p;
 		// Fade into the page at the left, right and far edges
 		float halfW = ${(COLS / 2).toFixed(1)};
@@ -76,6 +83,7 @@ const FRAG = /* glsl */ `
 	uniform vec3 uAccent;
 	uniform vec3 uFaint;
 	uniform vec3 uCanvas;
+	uniform vec2 uRes;
 	varying float vShade;
 	varying float vLit;
 	varying float vFade;
@@ -85,19 +93,33 @@ const FRAG = /* glsl */ `
 		// Unlit columns stay quiet. Sides sit closer to the page colour than tops, which reads
 		// as depth in both themes without lights
 		// Unsettled columns are heavy (the expensive bill); settled ones recede
-		float strength = mix(mix(0.8, 0.3, vSettled), 1., vLit) * vShade * vFade;
+		// Also fade toward the edges of the canvas itself, so a narrow frame has no hard edges
+		vec2 q = gl_FragCoord.xy / uRes;
+		float frame = smoothstep(0., 0.14, q.x) * smoothstep(1., 0.86, q.x) * smoothstep(1., 0.72, q.y) * smoothstep(0., 0.1, q.y);
+		float strength = mix(mix(0.8, 0.3, vSettled), 1., vLit) * vShade * vFade * frame;
 		gl_FragColor = vec4(mix(uCanvas, base, strength), 1.);
 	}
 `;
 
-export function startCostField(host: HTMLElement, onReady: () => void): () => void {
+export interface FieldOptions {
+	dolly?: boolean;
+	calm?: boolean;
+	bg?: string;
+}
+export interface Field {
+	setBeacon(on: boolean): void;
+	destroy(): void;
+}
+
+export function startCostField(host: HTMLElement, onReady: () => void, opts: FieldOptions = {}): Field {
+	const { dolly = false, calm = false, bg = '--canvas' } = opts;
 	const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 	let renderer: WebGLRenderer;
 	try {
 		renderer = new WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'low-power' });
 	} catch {
-		return () => {}; // no WebGL: the band stays empty and the page reads the same
+		return { setBeacon() {}, destroy() {} }; // no WebGL: the band stays empty and the page reads the same
 	}
 	renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
 	renderer.setClearColor(0x000000, 0);
@@ -137,12 +159,14 @@ export function startCostField(host: HTMLElement, onReady: () => void): () => vo
 		fragmentShader: FRAG,
 		uniforms: {
 			uTime: { value: 0 },
-			uProgress: { value: reduced ? 1 : 0 },
+			uProgress: { value: reduced || calm ? 1 : 0 },
+			uBeacon: { value: 0 },
 			uPointer: { value: new Vector2(999, 999) },
 			uPointerAmt: { value: 0 },
 			uAccent: { value: new Color() },
 			uFaint: { value: new Color() },
-			uCanvas: { value: new Color() }
+			uCanvas: { value: new Color() },
+			uRes: { value: new Vector2(1, 1) }
 		}
 	});
 	const mesh = new Mesh(geometry, material);
@@ -158,7 +182,7 @@ export function startCostField(host: HTMLElement, onReady: () => void): () => vo
 	const applyTheme = () => {
 		tokenColor('--accent', material.uniforms.uAccent.value);
 		tokenColor('--ink-subtle', material.uniforms.uFaint.value);
-		tokenColor('--canvas', material.uniforms.uCanvas.value);
+		tokenColor(bg, material.uniforms.uCanvas.value);
 		draw();
 	};
 	const themeObserver = new MutationObserver(applyTheme);
@@ -170,6 +194,7 @@ export function startCostField(host: HTMLElement, onReady: () => void): () => vo
 		const { width, height } = host.getBoundingClientRect();
 		if (!width || !height) return;
 		renderer.setSize(width, height, false);
+		renderer.getDrawingBufferSize(material.uniforms.uRes.value);
 		camera.aspect = width / height;
 		camera.updateProjectionMatrix();
 		draw();
@@ -200,10 +225,26 @@ export function startCostField(host: HTMLElement, onReady: () => void): () => vo
 	};
 	const onLeave = () => (over = 0);
 
+	// Scroll dolly: the camera swings round and drops as the field moves up the screen
+	const placeCamera = () => {
+		let a = 0;
+		let y = 13;
+		if (dolly && !reduced) {
+			const rect = host.getBoundingClientRect();
+			const t = Math.min(Math.max(1 - (rect.top + rect.height / 2) / innerHeight, 0), 1);
+			a = (t - 0.35) * 0.55;
+			y = 13 - t * 4;
+		}
+		camera.position.set(Math.sin(a) * 25, y, Math.cos(a) * 25);
+		camera.lookAt(0, 0.6, 1.4);
+	};
+
 	function draw() {
+		placeCamera();
 		renderer.render(scene, camera);
 	}
 
+	let beaconTarget = 0;
 	let raf = 0;
 	let visible = false;
 	let started = 0;
@@ -211,7 +252,7 @@ export function startCostField(host: HTMLElement, onReady: () => void): () => vo
 	let clock = 0; // scene time, which stops while paused
 	const frame = (now: number) => {
 		raf = requestAnimationFrame(frame);
-		if (!started) started = now + INTRO_DELAY_MS;
+		if (!started) started = now + (calm ? -INTRO_MS : INTRO_DELAY_MS);
 		clock += Math.min(now - (last || now), 50) / 1000;
 		last = now;
 		const intro = Math.min(Math.max((now - started) / INTRO_MS, 0), 1);
@@ -220,6 +261,7 @@ export function startCostField(host: HTMLElement, onReady: () => void): () => vo
 		u.uTime.value = clock;
 		u.uPointer.value.lerp(target, 0.12);
 		u.uPointerAmt.value += (over - u.uPointerAmt.value) * 0.08;
+		u.uBeacon.value += (beaconTarget - u.uBeacon.value) * 0.07;
 		draw();
 	};
 	const play = () => {
@@ -255,7 +297,7 @@ export function startCostField(host: HTMLElement, onReady: () => void): () => vo
 	resize();
 	onReady();
 
-	return () => {
+	const destroy = () => {
 		pause();
 		viewObserver.disconnect();
 		sizeObserver.disconnect();
@@ -270,5 +312,16 @@ export function startCostField(host: HTMLElement, onReady: () => void): () => vo
 		material.dispose();
 		renderer.dispose();
 		canvas.remove();
+	};
+	return {
+		setBeacon(on: boolean) {
+			beaconTarget = on ? 1 : 0;
+			// Reduced motion: no animation loop, so jump straight to the end state
+			if (reduced) {
+				material.uniforms.uBeacon.value = beaconTarget;
+				draw();
+			}
+		},
+		destroy
 	};
 }
