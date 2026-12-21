@@ -7,6 +7,7 @@
 	import type { Area } from '$lib/content/case-studies';
 	import { portrait } from '$lib/data/photos';
 	import { testimonials } from '$lib/data/testimonials';
+	import { audit, auditPrice } from '$lib/data/offer';
 	import { generatePersonSchema } from '$lib/utils/structured-data';
 
 	let { data } = $props();
@@ -246,19 +247,32 @@
 	<section
 		data-chapter="6"
 		class="wrap flex min-h-[90svh] flex-col justify-center py-24"
-		aria-label="Book a call"
+		aria-labelledby="audit-h"
 		onpointerover={onBook}
 		onpointerout={() => controller?.setBeacon(false)}
 		onfocusin={onBook}
 		onfocusout={() => controller?.setBeacon(false)}
 	>
 		<p class="chapter-label">06 / Your project</p>
-		<div data-reveal class="max-w-2xl">
+		<div class="max-w-2xl">
+			<h2 id="audit-h" data-heading="story" data-words class="story-h">Start with an {audit.name}.</h2>
+			<p data-reveal class="copy mt-6 text-ink-muted">{audit.summary}</p>
+			<ul data-reveal class="mt-6 grid gap-x-8 gap-y-2 sm:grid-cols-2">
+				{#each audit.includes.slice(0, 4) as item}
+					<li class="flex gap-2"><span aria-hidden="true" class="text-accent">→</span>{item.title}</li>
+				{/each}
+			</ul>
+			<p data-reveal class="mt-6 text-sm text-ink-muted">
+				{audit.duration}, {auditPrice().charAt(0).toLowerCase() + auditPrice().slice(1)}.
+				<a href={audit.href} class="link ml-1" data-track="audit" data-track-from="home-closing">What the audit includes</a>
+			</p>
+		</div>
+		<div data-reveal class="mt-10 max-w-2xl">
 			<BookCall
 				variant="panel"
 				from="home-closing"
 				heading="Is an AI system costing you too much?"
-				body="Tell me what you're building. In {site.booking.minutes} minutes you'll know whether I can help and roughly what it would take."
+				body="Tell me what you're building. In {site.booking.minutes} minutes you'll know whether the audit would pay for itself."
 			/>
 		</div>
 	</section>

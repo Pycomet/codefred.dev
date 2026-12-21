@@ -1,0 +1,33 @@
+// The AI cost audit: the fixed-scope first engagement. Single source for /audit, Home and /book.
+// Scope follows the method in src/content/case-studies/cost-reduction.md.
+
+export const audit = {
+	name: 'AI cost audit',
+	href: '/audit',
+	duration: '2 weeks',
+	// Set to the fee as shown to visitors (for example '$2,500'). Until then the page says
+	// "Fixed fee, agreed before we start".
+	price: null as string | null,
+	summary:
+		'A fixed-fee, two-week review of your LLM spend, ending in a ranked plan of what to change and what each change saves.',
+	forWho: [
+		'Your LLM bill is growing faster than your users.',
+		'Most requests go to one large model, whatever the task.',
+		'You want lower costs without a rewrite or worse answers.'
+	],
+	includes: [
+		{ title: 'Where the money goes', line: 'Spend broken down by feature, model and request type, from your logs and billing.' },
+		{ title: 'Caching', line: 'How much of your traffic repeats, and what a semantic cache would save.' },
+		{ title: 'Model routing', line: 'Which requests can move to cheaper models, checked against samples of your real traffic.' },
+		{ title: 'Token waste', line: 'Where prompts and responses can be shorter, such as structured outputs instead of prose.' },
+		{ title: 'A ranked plan', line: 'Each change with its estimated monthly saving, effort and risk, in the order to do them.' },
+		{ title: 'Walkthrough call', line: 'An hour with your team going through the findings and answering questions.' }
+	],
+	steps: [
+		{ title: 'Intro call', line: 'Free, 30 minutes. We check your setup and whether the audit is worth it for you.' },
+		{ title: 'Read-only access', line: 'Logs, billing exports and the prompt code. Nothing in your system changes.' },
+		{ title: 'Report and walkthrough', line: 'Two weeks later. If you want help making the changes, I quote that separately.' }
+	]
+} as const;
+
+export const auditPrice = () => audit.price ?? 'Fixed fee, agreed before we start';
