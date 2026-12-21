@@ -17,6 +17,8 @@ export default {
 					muted: token('ink-muted'),
 					subtle: token('ink-subtle')
 				},
+				// Cost: the warm counterpart to accent, for spend before it's fixed
+				cost: token('cost'),
 				accent: {
 					DEFAULT: token('accent'),
 					ink: token('accent-ink')

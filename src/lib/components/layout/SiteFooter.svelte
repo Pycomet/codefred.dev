@@ -6,7 +6,8 @@
 	const year = new Date().getFullYear();
 </script>
 
-<footer class="mt-24 border-t border-line">
+<!-- relative + bg: sits above the Home story's fixed 3D scene -->
+<footer class="relative z-10 mt-24 border-t border-line bg-canvas">
 	<div class="wrap flex flex-col gap-8 py-10 md:flex-row md:items-start md:justify-between">
 		<div class="space-y-2">
 			<p class="font-semibold tracking-tight">{site.name}</p>
