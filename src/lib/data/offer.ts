@@ -5,8 +5,10 @@ export const audit = {
 	name: 'AI cost audit',
 	href: '/audit',
 	duration: '2 weeks',
-	// The fee as shown to visitors. Set to null to show "Fixed fee, agreed before we start".
+	// The starting fee shown to visitors; each audit is quoted after the intro call.
+	// Set to null to show "Fixed fee, agreed before we start" instead.
 	price: '$2,500' as string | null,
+	priceNote: 'Fixed fee, quoted after the intro call, based on the size of your system.',
 	summary:
 		'A fixed-fee, two-week review of your LLM spend, ending in a ranked plan of what to change and what each change saves.',
 	forWho: [
@@ -29,4 +31,8 @@ export const audit = {
 	]
 } as const;
 
-export const auditPrice = () => (audit.price ? `${audit.price}, fixed fee` : 'Fixed fee, agreed before we start');
+/** "From $2,500", or "Fixed fee, agreed before we start" with no price set */
+export const auditPrice = () => (audit.price ? `From ${audit.price}` : 'Fixed fee, agreed before we start');
+
+/** The same, for use mid-sentence ("2 weeks, from $2,500.") */
+export const auditPriceInline = () => auditPrice().charAt(0).toLowerCase() + auditPrice().slice(1);
