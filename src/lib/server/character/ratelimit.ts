@@ -1,14 +1,14 @@
-// Per-visitor limit for the character endpoints: 20 requests per 10 minutes, sliding window.
+// Per-visitor limits for the character endpoints, sliding 10-minute windows: 20 chat requests,
+// and a separate, larger budget for voice (each reply is several sentences).
 // In memory, so it holds per server instance only: good enough while the feature is
 // Preview-only; phase 2 replaces it with a shared limiter before Production.
 const WINDOW_MS = 10 * 60_000;
-const LIMIT = 20;
 
-export function createLimiter() {
+export function createLimiter(limit = 20) {
 	const hits = new Map<string, number[]>();
 	return (key: string, now = Date.now()): boolean => {
 		const recent = (hits.get(key) ?? []).filter((t) => now - t < WINDOW_MS);
-		if (recent.length >= LIMIT) {
+		if (recent.length >= limit) {
 			hits.set(key, recent);
 			return false;
 		}
@@ -18,5 +18,5 @@ export function createLimiter() {
 	};
 }
 
-/** Shared by /api/character/chat and /api/character/speech */
-export const allow = createLimiter();
+export const allowChat = createLimiter(20);
+export const allowSpeech = createLimiter(80);

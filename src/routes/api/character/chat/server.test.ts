@@ -2,8 +2,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const env = vi.hoisted(() => ({ CHARACTER_ENABLED: 'true' }) as Record<string, string>);
 vi.mock('$env/dynamic/private', () => ({ env }));
+vi.mock('$lib/server/character/tts', () => ({
+	SpeechError: class extends Error {},
+	synthesize: async () => new Response(new Uint8Array([1]), { headers: { 'content-type': 'audio/mpeg' } })
+}));
 
 import { POST } from './+server';
+import { POST as SPEECH } from '../speech/+server';
 import { setReplySource } from '$lib/server/character/chat';
 import type { Turn } from '$lib/character/types';
 
@@ -49,5 +54,14 @@ describe('POST /api/character/chat', () => {
 	it('returns 413 for a long message', async () => {
 		const res = await POST(event([{ role: 'user', content: 'x'.repeat(501) }], '4.4.4.4'));
 		expect(res.status).toBe(413);
+	});
+
+	it('voice requests do not use up the chat budget', async () => {
+		const ip = '5.5.5.5';
+		for (let i = 0; i < 40; i++) {
+			const speech = { request: new Request('http://x', { method: 'POST', body: JSON.stringify({ text: 'Hi.' }) }), getClientAddress: () => ip };
+			expect((await SPEECH(speech as unknown as Parameters<typeof SPEECH>[0])).status).toBe(200);
+		}
+		expect((await POST(event(visitor(1), ip))).status).toBe(200);
 	});
 });

@@ -70,3 +70,15 @@ describe('speech queue', () => {
 		expect(signals.every((s) => s.aborted)).toBe(true);
 	});
 });
+
+describe('speech queue stop during playback', () => {
+	it('stop() resolves done even when the current play never finishes', async () => {
+		const q = createSpeechQueue({ fetchAudio: async () => buf(1), play: () => new Promise(() => {}) });
+		q.add('one');
+		await tick();
+		await tick();
+		q.stop();
+		const settled = await Promise.race([q.done.then(() => true), new Promise((r) => setTimeout(() => r(false), 200))]);
+		expect(settled).toBe(true);
+	});
+});

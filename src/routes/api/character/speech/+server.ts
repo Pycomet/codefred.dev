@@ -1,7 +1,7 @@
 import { json } from '@sveltejs/kit';
 import { env } from '$env/dynamic/private';
 import { SpeechError, synthesize } from '$lib/server/character/tts';
-import { allow } from '$lib/server/character/ratelimit';
+import { allowSpeech } from '$lib/server/character/ratelimit';
 import type { RequestHandler } from './$types';
 
 export const prerender = false;
@@ -10,7 +10,7 @@ const MAX_SPEECH_CHARS = 400;
 
 export const POST: RequestHandler = async ({ request, getClientAddress }) => {
 	if (env.CHARACTER_ENABLED !== 'true') return new Response('Not found', { status: 404 });
-	if (!allow(getClientAddress())) return json({ message: 'Too many requests.' }, { status: 429 });
+	if (!allowSpeech(getClientAddress())) return json({ message: 'Too many requests.' }, { status: 429 });
 
 	const text = ((await request.json().catch(() => null)) as { text?: unknown } | null)?.text;
 	if (typeof text !== 'string' || !text.trim() || text.length > MAX_SPEECH_CHARS)

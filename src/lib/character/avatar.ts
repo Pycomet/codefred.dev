@@ -107,6 +107,8 @@ export async function loadAvatar(canvas: HTMLCanvasElement, url: string, opts: {
 				cancelAnimationFrame(raf);
 				observer.disconnect();
 				VRMUtils.deepDispose(vrm.scene);
+				// Free the WebGL context now: browsers cap live contexts, and Home's story scene needs one
+				renderer.forceContextLoss();
 				renderer.dispose();
 			}
 		};

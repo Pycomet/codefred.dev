@@ -7,6 +7,7 @@
 	import { track } from '$lib/analytics';
 	import { fetchSpeech, sendTurn } from './chat-client';
 	import { createSpeechQueue } from './speech-queue';
+	import { createPlayer } from './audio-player';
 	import { MAX_MESSAGE_CHARS, type Turn } from './types';
 	import type { Mood } from './avatar';
 
@@ -33,22 +34,22 @@
 	let controller: AbortController | undefined;
 	let queue: ReturnType<typeof createSpeechQueue> | undefined;
 
-	const play = (buffer: ArrayBuffer) =>
-		new Promise<void>((resolve, reject) => {
-			if (!audio || !analyser || muted) return resolve();
-			audio.decodeAudioData(buffer.slice(0)).then((decoded) => {
-				const source = audio.createBufferSource();
-				source.buffer = decoded;
-				source.connect(analyser);
-				source.onended = () => resolve();
-				mood = 'talking';
-				source.start();
-			}, reject);
-		});
+	const player = audio && analyser ? createPlayer(audio, analyser) : undefined;
+	const play = async (buffer: ArrayBuffer) => {
+		if (!player || muted) return;
+		mood = 'talking';
+		await player.play(buffer);
+	};
+
+	/** Silence the voice now: the sentence playing and everything queued */
+	function hush() {
+		queue?.stop();
+		player?.stop();
+	}
 
 	function stopSpeaking() {
 		controller?.abort();
-		queue?.stop();
+		hush();
 	}
 
 	async function ask(text: string) {
@@ -82,7 +83,8 @@
 				turns,
 				{
 					onText: (d) => (reply += d),
-					onSentence: (s) => speech.add(s),
+					// No voice requests when muted or when this browser can't play audio
+					onSentence: (s) => !muted && player && speech.add(s),
 					onTurnState: (s) => (closing = s === 'closing')
 				},
 				controller.signal
@@ -139,7 +141,7 @@
 				aria-pressed={muted}
 				onclick={() => {
 					muted = !muted;
-					if (muted) queue?.stop();
+					if (muted) hush();
 				}}>{muted ? 'Unmute' : 'Mute'}</button
 			>
 			<button type="button" class="icon-btn" onclick={onclose} aria-label="Close">✕</button>
@@ -151,7 +153,7 @@
 	</div>
 	<p class="px-4 pt-2 text-xs text-ink-subtle">AI voice of Codefred</p>
 
-	<ol bind:this={log} class="log" aria-live="polite" aria-label="Conversation">
+	<ol bind:this={log} class="log" aria-live="polite" aria-busy={busy} aria-label="Conversation">
 		{#if !turns.length && !reply}
 			<li class="text-ink-muted">Ask me about my work, a case study, or the AI cost audit.</li>
 		{/if}

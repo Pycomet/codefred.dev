@@ -2,14 +2,14 @@ import { json } from '@sveltejs/kit';
 import { env } from '$env/dynamic/private';
 import { parseTurns, toMessages, turnPolicy, visitorMessages } from '$lib/server/character/conversation';
 import { replyText } from '$lib/server/character/chat';
-import { allow } from '$lib/server/character/ratelimit';
+import { allowChat } from '$lib/server/character/ratelimit';
 import type { RequestHandler } from './$types';
 
 export const prerender = false;
 
 export const POST: RequestHandler = async ({ request, getClientAddress }) => {
 	if (env.CHARACTER_ENABLED !== 'true') return new Response('Not found', { status: 404 });
-	if (!allow(getClientAddress())) return json({ message: 'Too many messages. Try again in a few minutes.' }, { status: 429 });
+	if (!allowChat(getClientAddress())) return json({ message: 'Too many messages. Try again in a few minutes.' }, { status: 429 });
 
 	const parsed = parseTurns(await request.json().catch(() => null));
 	if (!parsed.ok) return json({ message: parsed.message }, { status: parsed.status });

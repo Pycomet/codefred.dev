@@ -1,6 +1,6 @@
 // Validates a conversation from the browser and applies the "ends with Book a call" rule.
 import type Anthropic from '@anthropic-ai/sdk';
-import { MAX_MESSAGE_CHARS, MAX_VISITOR_MESSAGES, type Turn } from '$lib/character/types';
+import { MAX_MESSAGE_CHARS, MAX_REPLY_CHARS, MAX_VISITOR_MESSAGES, type Turn } from '$lib/character/types';
 import { CLOSING_INSTRUCTION } from './prompt';
 
 type Parsed = { ok: true; turns: Turn[] } | { ok: false; status: 400 | 413; message: string };
@@ -14,7 +14,8 @@ export function parseTurns(body: unknown): Parsed {
 		const { role, content } = (t ?? {}) as Record<string, unknown>;
 		if (role !== (i % 2 === 0 ? 'user' : 'assistant')) return bad('Messages must alternate, starting with yours.');
 		if (typeof content !== 'string' || !content.trim()) return bad('Each message needs some text.');
-		if (content.length > MAX_MESSAGE_CHARS)
+		const limit = role === 'user' ? MAX_MESSAGE_CHARS : MAX_REPLY_CHARS;
+		if (content.length > limit)
 			return { ok: false, status: 413, message: `Keep messages under ${MAX_MESSAGE_CHARS} characters.` };
 	}
 	if (turns.length % 2 === 0) return bad('The last message must be yours.');

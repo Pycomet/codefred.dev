@@ -31,7 +31,8 @@ export function createSpeechQueue({ fetchAudio, play }: Deps) {
 				continue;
 			}
 			const audio = await Promise.race([next, stopped]);
-			if (audio && !controller.signal.aborted) await play(audio).catch(errorHandler);
+			// Raced with stop(), so a sentence that never finishes playing can't hold the queue open
+			if (audio && !controller.signal.aborted) await Promise.race([play(audio).catch(errorHandler), stopped]);
 		}
 	})();
 

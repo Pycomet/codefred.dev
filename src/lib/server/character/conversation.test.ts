@@ -16,6 +16,14 @@ describe('parseTurns', () => {
 	it('accepts a valid conversation', () => {
 		expect(parseTurns({ turns: convo(2) })).toEqual({ ok: true, turns: convo(2) });
 	});
+	it('accepts a long assistant reply', () => {
+		const turns = [{ role: 'user', content: 'hi' }, { role: 'assistant', content: 'x'.repeat(1500) }, { role: 'user', content: 'and?' }];
+		expect(parseTurns({ turns })).toMatchObject({ ok: true });
+	});
+	it('rejects an assistant reply over 2000 characters with 413', () => {
+		const turns = [{ role: 'user', content: 'hi' }, { role: 'assistant', content: 'x'.repeat(2001) }, { role: 'user', content: 'and?' }];
+		expect(parseTurns({ turns })).toMatchObject({ ok: false, status: 413 });
+	});
 	it('rejects a message over 500 characters with 413', () => {
 		expect(parseTurns({ turns: [{ role: 'user', content: 'x'.repeat(501) }] })).toMatchObject({ ok: false, status: 413 });
 	});
