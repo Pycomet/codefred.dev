@@ -3,15 +3,24 @@
 	// starters, the text box and Book a call. Loaded only when the launcher is clicked.
 	import { onDestroy, onMount, tick } from 'svelte';
 	import { site } from '$lib/config/site';
-	import CharacterStage from './CharacterStage.svelte';
 	import { track } from '$lib/analytics';
 	import { fetchSpeech, sendTurn } from './chat-client';
 	import { createSpeechQueue } from './speech-queue';
 	import { createPlayer } from './audio-player';
 	import { MAX_MESSAGE_CHARS, type Turn } from './types';
-	import type { Mood } from './avatar';
+	import type { Mood } from './agent-shape';
 
-	let { audio, onclose }: { audio: AudioContext | null; onclose: () => void } = $props();
+	let {
+		audio,
+		analyser,
+		onclose,
+		onmood
+	}: {
+		audio: AudioContext | null;
+		analyser: AnalyserNode | undefined;
+		onclose: () => void;
+		onmood: (m: Mood) => void;
+	} = $props();
 
 	const starters = ['What have you built?', 'How did you cut that OpenAI bill?', 'How does the cost audit work?'];
 
@@ -22,14 +31,11 @@
 	let closed = $state(false);
 	let muted = $state(false);
 	let error = $state('');
-	let mood: Mood = $state('idle');
+	let mood: Mood = $state('listening');
+	$effect(() => onmood(mood));
 	let input: HTMLInputElement | undefined = $state();
 	let log: HTMLOListElement | undefined = $state();
 	let bookButton: HTMLAnchorElement | undefined = $state();
-
-	// Audio path: every reply sentence -> gain -> speakers, with an analyser the character reads
-	const analyser = audio?.createAnalyser();
-	if (audio && analyser) analyser.connect(audio.destination);
 
 	let controller: AbortController | undefined;
 	let queue: ReturnType<typeof createSpeechQueue> | undefined;
@@ -121,7 +127,7 @@
 	});
 	onDestroy(() => {
 		stopSpeaking();
-		analyser?.disconnect();
+		onmood('idle');
 	});
 </script>
 
@@ -148,9 +154,6 @@
 		</div>
 	</div>
 
-	<div class="stage" data-mood={mood}>
-		<CharacterStage {mood} {analyser} />
-	</div>
 	<p class="px-4 pt-2 text-xs text-ink-subtle">AI voice of Codefred</p>
 
 	<ol bind:this={log} class="log" aria-live="polite" aria-busy={busy} aria-label="Conversation">
@@ -220,10 +223,10 @@
 		position: fixed;
 		z-index: 50;
 		right: 1rem;
-		bottom: 1rem;
+		bottom: calc(var(--orb, 7rem) + 1.75rem);
 		display: flex;
 		width: 24rem;
-		max-height: min(40rem, calc(100svh - 6rem));
+		max-height: min(34rem, calc(100svh - var(--orb, 7rem) - 7rem));
 		flex-direction: column;
 		overflow: hidden;
 		border: 1px solid rgb(var(--line));
@@ -233,23 +236,11 @@
 	}
 	@media (max-width: 767px) {
 		.panel {
-			right: 0;
-			bottom: 0;
-			left: 0;
+			right: 0.5rem;
+			left: 0.5rem;
 			width: auto;
-			max-height: 85svh;
-			border-radius: 0.75rem 0.75rem 0 0;
+			max-height: calc(100svh - var(--orb, 5rem) - 6rem);
 		}
-	}
-	.stage {
-		position: relative;
-		display: flex;
-		/* Shrinks on short screens so the Book a call button always fits */
-		height: clamp(7rem, 26svh, 13rem);
-		flex: none;
-		align-items: center;
-		justify-content: center;
-		background: rgb(var(--surface));
 	}
 	.log {
 		min-height: 3rem;

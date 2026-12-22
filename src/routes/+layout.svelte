@@ -3,7 +3,7 @@
 	import { onMount } from 'svelte';
 	import Header from '$components/layout/Header.svelte';
 	import SiteFooter from '$components/layout/SiteFooter.svelte';
-	import CharacterLauncher from '$lib/character/CharacterLauncher.svelte';
+	import CharacterDock from '$lib/character/CharacterDock.svelte';
 	import { initAnalytics } from '$lib/analytics';
 	import { PUBLIC_POSTHOG_KEY, PUBLIC_POSTHOG_HOST } from '$env/static/public';
 
@@ -21,5 +21,5 @@
 </div>
 
 {#if __CHARACTER_ENABLED__}
-	<CharacterLauncher />
+	<CharacterDock />
 {/if}

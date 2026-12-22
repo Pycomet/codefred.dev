@@ -35,7 +35,6 @@
     "@anthropic-ai/sdk": "^1.24.0",
     "@fontsource/inter": "^5.2.8",
     "@fontsource/jetbrains-mono": "^5.2.8",
-    "@pixiv/three-vrm": "^3.6.1",
     "axios": "^1.13.2",
     "posthog-js": "^1.364.2",
     "resend": "^6.10.0",

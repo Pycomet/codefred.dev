@@ -61,12 +61,11 @@ for (const path of paths) {
 	check(path, 'theme toggle has no mismatched aria-label', !/aria-label="Colour theme/.test(body));
 	check(path, 'footer links the CV', /href="\/cv\/codefred-cv\.pdf"[^>]*data-track-from="footer"/.test(body));
 
-	// Talking character: when the flag is on (EXPECT_CHARACTER=1), every page has the launcher,
-	// and nothing of the character (three-vrm, the .vrm model) loads with the page
+	// Talking character: when the flag is on (EXPECT_CHARACTER=1), every page has the floating
+	// agent's launcher, with its name in the button
 	if (process.env.EXPECT_CHARACTER) {
-		check(path, 'has the Talk to Codefred launcher button', /<button[^>]*data-character-launcher[^>]*>[^<]*Talk to Codefred/.test(body));
+		check(path, 'has the Talk to Codefred launcher button', /<button[^>]*data-character-launcher[\s\S]*?Talk to Codefred[\s\S]*?<\/button>/.test(body));
 	}
-	check(path, 'character code is not in the initial HTML', !/three-vrm|codefred\.vrm/.test(html));
 
 	if (path.startsWith('/work/')) {
 		check(path, 'body does not repeat the spec sheet headings', !/<h2[^>]*>The (problem|approach|outcome)<\/h2>/.test(body));

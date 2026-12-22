@@ -44,7 +44,7 @@ npm run check:site   # checks a running preview (or BASE_URL=https://codefred.de
 
 ## Talking character (issue #2)
 
-"Talk to Codefred" opens a 3D character that answers questions about Codefred's work out loud,
+"Talk to Codefred" is a floating 3D AI agent that answers questions about Codefred's work out loud,
 from the site's own content, and ends every conversation with Book a call.
 
 - **Flags:** `PUBLIC_CHARACTER_ENABLED=true` shows the launcher (read at build time);
@@ -53,8 +53,9 @@ from the site's own content, and ends every conversation with Book a call.
 - **Keys:** `ANTHROPIC_API_KEY` (Claude Opus 5.5 answers) and `DEEPINFRA_API_KEY` (set by the
   Deep Infra Vercel Marketplace integration, for the voice).
 - **Voice:** `CHARACTER_VOICE` as `model:voice`, default `hexgrad/Kokoro-82M:am_michael`.
-- **Character:** `static/character/codefred.vrm`, exported from VRoid Studio (see the README there).
-  Without it, the panel shows the portrait.
+- **The agent:** a floating orb of cubes with glowing eyes (`src/lib/character/agent.ts`, maths in
+  `agent-shape.ts`), docked bottom-right by `CharacterDock.svelte`. A CSS glow stands in until it
+  loads (idle on desktop, first scroll or tap on phones) and stays if WebGL is unavailable.
 - **What it knows:** `src/lib/server/character/knowledge.ts`, built from the case studies, the audit
   offer, services, the timeline and testimonials. **Rules:** `prompt.ts` and `conversation.ts`.
 - **Tests:** `npm test` (Vitest); `EXPECT_CHARACTER=1 node scripts/check-site.mjs` checks the launcher
