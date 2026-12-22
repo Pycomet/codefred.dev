@@ -211,3 +211,16 @@ The system prompt says, in this order: who it is (Codefred's AI character, speak
 ## Not in this phase (from the issue)
 
 Placing the character inside the Home story's 3D scene (it lives in the panel for now, so it can load on demand), the public-repo summaries and the guardrail eval (phase 2), estimator mode (phase 3), the semantic cache, model routing, per-reply cost display and the spend cap (phase 4), microphone input, and turning the flags on in Production.
+
+---
+
+## Revision (2026-12-22): AI agent entity instead of a human avatar
+
+Codefred chose a non-human "AI agent entity" over a VRoid/VRM character, and wants it floating on the page rather than inside the panel.
+
+- **Look:** an orb of ~400 small cubes on a sphere (the Home story's building block) in the accent colour, with two glowing "eyes" that blink and follow the cursor. States: idle (breathes, slow turn, bobs), listening (leans toward the cursor), thinking (cubes swirl), talking (the shell ripples outward with the voice level).
+- **Placement:** fixed bottom-right on every page as the launcher itself, with a "Talk to Codefred" label; it grows when a conversation opens, and the panel becomes a chat card beside it (no stage inside the panel).
+- **Loading:** a CSS glow stands in until the 3D loads, on idle on desktop and on first scroll/touch on phones; it shares the three.js chunk with Home's story scene. No WebGL: the CSS glow stays and chat works.
+- **Removed:** `@pixiv/three-vrm`, `avatar.ts`, `CharacterStage.svelte`, the `.vrm` asset and its README.
+- **Unchanged:** endpoints, knowledge, prompt, conversation rules, speech queue, audio player, limits.
+- **Tests:** pure shape and motion maths in `agent-shape.ts` (unit); the dock's behaviour in the browser scripts (launcher present, nothing heavy before idle on phones, 5th-message close, navigation, mute).
