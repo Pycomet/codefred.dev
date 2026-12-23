@@ -82,3 +82,23 @@ describe('speech queue stop during playback', () => {
 		expect(settled).toBe(true);
 	});
 });
+
+describe('speech queue reports each sentence in order', () => {
+	it('passes the sentence text to play, and reports failed ones at their turn via onSkip', async () => {
+		const events: string[] = [];
+		const q = createSpeechQueue({
+			fetchAudio: async (t) => {
+				if (t === 'two') throw new Error('402');
+				return buf(1);
+			},
+			play: async (_b, text) => void events.push(`play ${text}`)
+		});
+		q.onSkip((text) => events.push(`skip ${text}`));
+		q.add('one');
+		q.add('two');
+		q.add('three');
+		q.end();
+		await q.done;
+		expect(events).toEqual(['play one', 'skip two', 'play three']);
+	});
+});

@@ -3,7 +3,7 @@ import { createPlayer } from './audio-player';
 
 // A stand-in AudioContext: decodes to a fake buffer, and sources "play" until ended or stopped
 function fakeContext(state: AudioContextState = 'running') {
-	const sources: { stop: ReturnType<typeof vi.fn>; onended: (() => void) | null; started: boolean }[] = [];
+	const sources: { stop: () => void; onended: (() => void) | null; started: boolean }[] = [];
 	const ctx = {
 		state,
 		resume: vi.fn(async () => {}),
@@ -52,5 +52,15 @@ describe('audio player', () => {
 		vi.advanceTimersByTime(1100);
 		await expect(playing).resolves.toBeUndefined();
 		vi.useRealTimers();
+	});
+
+	it('reports when a sentence starts and how long it lasts', async () => {
+		const { ctx, sources } = fakeContext();
+		const starts: number[] = [];
+		const playing = createPlayer(ctx, out).play(new ArrayBuffer(8), (d) => starts.push(d));
+		await vi.waitFor(() => expect(sources[0]?.started).toBe(true));
+		expect(starts).toEqual([0.05]);
+		(sources[0].stop as unknown as () => void)();
+		await playing;
 	});
 });

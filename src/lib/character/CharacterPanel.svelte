@@ -7,6 +7,8 @@
 	import { fetchSpeech, sendTurn } from './chat-client';
 	import { createSpeechQueue } from './speech-queue';
 	import { createPlayer } from './audio-player';
+	import { revealWords } from './captions';
+	import { browserRecognition, createDictation } from './dictation';
 	import { MAX_MESSAGE_CHARS, type Turn } from './types';
 	import type { Mood } from './agent-shape';
 
@@ -41,16 +43,47 @@
 	let queue: ReturnType<typeof createSpeechQueue> | undefined;
 
 	const player = audio && analyser ? createPlayer(audio, analyser) : undefined;
-	const play = async (buffer: ArrayBuffer) => {
-		if (!player || muted) return;
+
+	// Captions in step with the voice: sentences already spoken, plus the words of the one
+	// being spoken so far, timed against the audio clock. While `voicing` is false (muted, no
+	// audio, or the voice was cut off) the caption is simply the full text.
+	let voicing = $state(false);
+	let liveTurn = $state(-1); // index of the assistant turn still being spoken
+	let spoken = $state('');
+	let partial = $state('');
+	let captionRaf = 0;
+	const caption = $derived((spoken + partial).trim());
+
+	const play = async (buffer: ArrayBuffer, text: string) => {
+		if (!player || muted || !audio) return void (spoken += text + ' ');
 		mood = 'talking';
-		await player.play(buffer);
+		const ctx = audio;
+		await player.play(buffer, (duration) => {
+			const startAt = ctx.currentTime;
+			const step = () => {
+				partial = revealWords(text, (ctx.currentTime - startAt) / Math.max(duration, 0.1));
+				captionRaf = requestAnimationFrame(step);
+			};
+			cancelAnimationFrame(captionRaf);
+			step();
+		});
+		cancelAnimationFrame(captionRaf);
+		partial = '';
+		spoken += text + ' ';
 	};
+
+	function endVoicing() {
+		cancelAnimationFrame(captionRaf);
+		voicing = false;
+		liveTurn = -1;
+		partial = '';
+	}
 
 	/** Silence the voice now: the sentence playing and everything queued */
 	function hush() {
 		queue?.stop();
 		player?.stop();
+		endVoicing();
 	}
 
 	function stopSpeaking() {
@@ -70,6 +103,9 @@
 		draft = '';
 		turns = [...turns, { role: 'user', content }];
 		reply = '';
+		spoken = '';
+		partial = '';
+		voicing = !muted && Boolean(player);
 		busy = true;
 		mood = 'thinking';
 		track('character_question', { n: turns.filter((t) => t.role === 'user').length });
@@ -82,6 +118,8 @@
 			if (!speechFailed) error = 'I lost my voice for a second. The text is below.';
 			speechFailed = true;
 		});
+		// A sentence with no audio shows straight away, at its turn
+		speech.onSkip((text) => (spoken += text + ' '));
 
 		let closing = false;
 		try {
@@ -96,7 +134,10 @@
 				controller.signal
 			);
 			if (result.closed) closing = true;
-			else turns = [...turns, { role: 'assistant', content: reply }];
+			else {
+				turns = [...turns, { role: 'assistant', content: reply }];
+				if (voicing) liveTurn = turns.length - 1;
+			}
 		} catch (e) {
 			if (!controller.signal.aborted) error = (e as Error).message;
 			turns = turns.slice(0, -1);
@@ -111,21 +152,44 @@
 			bookButton?.focus();
 		}
 		await speech.done;
-		if (queue === speech) mood = closed ? 'idle' : 'listening';
+		if (queue === speech) {
+			endVoicing();
+			mood = closed ? 'idle' : 'listening';
+		}
 	}
 
 	$effect(() => {
 		// Keep the newest caption in view
 		turns.length;
 		reply;
+		caption;
 		log?.scrollTo({ top: log.scrollHeight });
 	});
+
+	// Talking to the agent (browser speech recognition, where the browser has it)
+	let listening = $state(false);
+	const dictation = createDictation(browserRecognition(), {
+		onInterim: (text) => (draft = text),
+		onFinal: (text) => ask(text),
+		onError: (message) => (error = message),
+		onEnd: () => (listening = false)
+	});
+	function toggleMic() {
+		if (listening) return dictation.stop();
+		hush(); // talking over the agent stops it, like interrupting someone
+		error = '';
+		draft = '';
+		listening = true;
+		mood = 'listening';
+		dictation.start();
+	}
 
 	onMount(() => {
 		input?.focus();
 		track('character_open');
 	});
 	onDestroy(() => {
+		dictation.cancel();
 		stopSpeaking();
 		onmood('idle');
 	});
@@ -156,15 +220,18 @@
 
 	<p class="px-4 pt-2 text-xs text-ink-subtle">AI voice of Codefred</p>
 
-	<ol bind:this={log} class="log" aria-live="polite" aria-busy={busy} aria-label="Conversation">
+	<!-- Busy while a reply streams or is spoken, so screen readers read each reply once, whole -->
+	<ol bind:this={log} class="log" aria-live="polite" aria-busy={busy || voicing} aria-label="Conversation">
 		{#if !turns.length && !reply}
 			<li class="text-ink-muted">Ask me about my work, a case study, or the AI cost audit.</li>
 		{/if}
-		{#each turns as t}
-			<li class={t.role === 'user' ? 'mine' : ''}><span class="sr-only">{t.role === 'user' ? 'You' : 'Codefred'}: </span>{t.content}</li>
+		{#each turns as t, i}
+			<li class={t.role === 'user' ? 'mine' : ''}>
+				<span class="sr-only">{t.role === 'user' ? 'You' : 'Codefred'}: </span>{i === liveTurn && voicing ? caption : t.content}
+			</li>
 		{/each}
-		{#if reply}
-			<li><span class="sr-only">Codefred: </span>{reply}</li>
+		{#if busy && voicing ? caption : reply}
+			<li><span class="sr-only">Codefred: </span>{voicing ? caption : reply}</li>
 		{:else if busy}
 			<li class="text-ink-subtle">Thinking...</li>
 		{/if}
@@ -200,9 +267,25 @@
 					maxlength={MAX_MESSAGE_CHARS}
 					disabled={busy}
 					autocomplete="off"
-					placeholder="Ask me anything about my work"
+					placeholder={listening ? 'Listening...' : 'Ask me anything about my work'}
 					class="min-h-11 flex-1 rounded border border-line bg-canvas px-3 text-sm"
 				/>
+				{#if dictation.supported}
+					<button
+						type="button"
+						class="mic"
+						class:on={listening}
+						aria-label="Talk"
+						aria-pressed={listening}
+						disabled={busy}
+						title="Speak your question. Your browser turns it into text (Chrome sends the audio to Google to do that)."
+						onclick={toggleMic}
+						><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"
+							><path fill="currentColor" d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2Z"
+							/></svg
+						></button
+					>
+				{/if}
 				<button type="submit" class="btn-quiet" disabled={busy || !draft.trim()}>Send</button>
 			</form>
 		{/if}
@@ -267,6 +350,24 @@
 	}
 	.icon-btn:hover {
 		color: rgb(var(--ink));
+	}
+	.mic {
+		display: inline-flex;
+		min-height: 2.75rem;
+		min-width: 2.75rem;
+		align-items: center;
+		justify-content: center;
+		border: 1px solid rgb(var(--line));
+		border-radius: 0.375rem;
+		color: rgb(var(--ink-muted));
+	}
+	.mic:enabled:hover {
+		color: rgb(var(--ink));
+	}
+	.mic.on {
+		border-color: rgb(var(--accent));
+		color: rgb(var(--accent-ink));
+		background: rgb(var(--accent));
 	}
 	.starter {
 		min-height: 2.75rem;

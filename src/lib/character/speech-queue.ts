@@ -1,16 +1,18 @@
 // Speaks sentences in order: fetches audio one sentence ahead, plays strictly in sequence,
-// skips a sentence whose audio fails (the caption still shows it), and stops on demand.
+// skips a sentence whose audio fails (reporting it at its turn via onSkip, so its caption
+// can show), and stops on demand.
 
 interface Deps {
 	fetchAudio(text: string, signal: AbortSignal): Promise<ArrayBuffer>;
-	play(buffer: ArrayBuffer): Promise<void>;
+	play(buffer: ArrayBuffer, text: string): Promise<void>;
 }
 
 export function createSpeechQueue({ fetchAudio, play }: Deps) {
 	const controller = new AbortController();
-	const pending: Promise<ArrayBuffer | null>[] = [];
+	const pending: { text: string; audio: Promise<ArrayBuffer | null> }[] = [];
 	let ended = false;
 	let errorHandler: (e: unknown) => void = () => {};
+	let skipHandler: (text: string) => void = () => {};
 	let wake: (() => void) | undefined;
 
 	const fetchOne = (text: string) =>
@@ -30,9 +32,14 @@ export function createSpeechQueue({ fetchAudio, play }: Deps) {
 				await new Promise<void>((r) => (wake = r));
 				continue;
 			}
-			const audio = await Promise.race([next, stopped]);
+			const audio = await Promise.race([next.audio, stopped]);
+			if (controller.signal.aborted) return;
+			if (!audio) {
+				skipHandler(next.text);
+				continue;
+			}
 			// Raced with stop(), so a sentence that never finishes playing can't hold the queue open
-			if (audio && !controller.signal.aborted) await Promise.race([play(audio).catch(errorHandler), stopped]);
+			await Promise.race([play(audio, next.text).catch(errorHandler), stopped]);
 		}
 	})();
 
@@ -44,7 +51,7 @@ export function createSpeechQueue({ fetchAudio, play }: Deps) {
 	return {
 		add(sentence: string) {
 			if (ended || controller.signal.aborted) return;
-			pending.push(fetchOne(sentence));
+			pending.push({ text: sentence, audio: fetchOne(sentence) });
 			nudge();
 		},
 		/** No more sentences are coming; `done` resolves after the last one plays */
@@ -60,6 +67,10 @@ export function createSpeechQueue({ fetchAudio, play }: Deps) {
 		done,
 		onError(cb: (e: unknown) => void) {
 			errorHandler = cb;
+		},
+		/** A sentence whose audio failed, reported in order, when its turn comes */
+		onSkip(cb: (text: string) => void) {
+			skipHandler = cb;
 		}
 	};
 }

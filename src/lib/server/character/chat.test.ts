@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-const ctor = vi.hoisted(() => vi.fn());
+const ctor = vi.hoisted(() => vi.fn<(opts: unknown) => void>());
 vi.mock('$env/dynamic/private', () => ({ env: { ANTHROPIC_API_KEY: 'test-key' } }));
 vi.mock('@anthropic-ai/sdk', () => ({
 	default: class {

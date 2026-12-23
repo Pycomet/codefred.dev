@@ -6,7 +6,8 @@ export function createPlayer(ctx: AudioContext, output: AudioNode) {
 	let current: { source: AudioBufferSourceNode; done: () => void } | undefined;
 
 	return {
-		async play(buffer: ArrayBuffer): Promise<void> {
+		/** Plays one sentence; `onStart` gets its length in seconds just as it starts */
+		async play(buffer: ArrayBuffer, onStart?: (duration: number) => void): Promise<void> {
 			if (ctx.state !== 'running') await ctx.resume().catch(() => {});
 			if (ctx.state !== 'running') return;
 			const decoded = await ctx.decodeAudioData(buffer.slice(0));
@@ -22,6 +23,7 @@ export function createPlayer(ctx: AudioContext, output: AudioNode) {
 				};
 				source.onended = done;
 				current = { source, done };
+				onStart?.(decoded.duration);
 				source.start();
 			});
 		},
