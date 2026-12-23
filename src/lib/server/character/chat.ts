@@ -1,5 +1,6 @@
 // Streams the character's reply from Claude as plain text chunks.
 import Anthropic from '@anthropic-ai/sdk';
+import { env } from '$env/dynamic/private';
 import { SYSTEM_PROMPT } from './prompt';
 
 const REFUSAL_LINE = "I can't help with that one. Let's talk on a call instead.";
@@ -9,7 +10,8 @@ export type ReplySource = (messages: Anthropic.MessageParam[], signal: AbortSign
 let client: Anthropic | undefined;
 
 const claude: ReplySource = async function* (messages, signal) {
-	client ??= new Anthropic();
+	// SvelteKit keeps .env values out of process.env, where the SDK would look by default
+	client ??= new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
 	const stream = client.messages.stream(
 		{
 			model: 'claude-opus-5-5',
